@@ -10,7 +10,7 @@ CommonLibSSE NG is a fork of CharmedBaryon's CommonLibSSE-NG, itself a fork of C
 It supports Skyrim Special Edition (SE), Skyrim Anniversary Edition (AE), and Skyrim Virtual Reality (VR).
 
 > [!IMPORTANT]
-> **MinLL/CommonLibVR is an MIT continuation of CommonLibSSE NG**, branched from the last MIT release
+> **FatelessAI/CommonLibVR is an MIT continuation of CommonLibSSE NG**, branched from the last MIT release
 > (v4.39.3, commit `635c416`). Upstream relicensed to GPL-3.0 from v5.0.0; nothing from that history, or from
 > any tree derived from it, is merged here. Layout facts for newer game versions are taken from the game
 > binaries and the address library files themselves.
