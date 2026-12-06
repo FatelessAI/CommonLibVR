@@ -750,11 +750,21 @@ namespace RE
 		void UpdateVRComfortCheck();
 		void UsePoisonFromInventory(AlchemyItem* a_poison);
 
-		RUNTIME_CAST_ACCESSOR_VERSIONED_VR(BSTEventSource<BGSActorCellEvent>, AsBGSActorCellEventSource, SKSE::RUNTIME_SSE_1_6_629, 0x2D0, 0x2E8, 0x2D8)
+#define PLAYER_CAST_ACCESSOR(StructType, FuncName, SEOffset, VROffset, AEOffset)                          \
+	[[nodiscard]] inline StructType* FuncName() noexcept                                                  \
+	{                                                                                                     \
+		return &REL::RelocateMember<StructType>(this, PlayerRuntimeOffset(SEOffset, VROffset, AEOffset)); \
+	}                                                                                                     \
+	[[nodiscard]] inline const StructType* FuncName() const noexcept                                      \
+	{                                                                                                     \
+		return &REL::RelocateMember<StructType>(this, PlayerRuntimeOffset(SEOffset, VROffset, AEOffset)); \
+	}
 
-		RUNTIME_CAST_ACCESSOR_VERSIONED_VR(BSTEventSource<BGSActorDeathEvent>, AsBGSActorDeathEventSource, SKSE::RUNTIME_SSE_1_6_629, 0x328, 0x340, 0x330)
+		PLAYER_CAST_ACCESSOR(BSTEventSource<BGSActorCellEvent>, AsBGSActorCellEventSource, 0x2D0, 0x2E8, 0x2D8)
+		PLAYER_CAST_ACCESSOR(BSTEventSource<BGSActorDeathEvent>, AsBGSActorDeathEventSource, 0x328, 0x340, 0x330)
+		PLAYER_CAST_ACCESSOR(BSTEventSource<PositionPlayerEvent>, AsPositionPlayerEventSource, 0x380, 0x398, 0x388)
 
-		RUNTIME_CAST_ACCESSOR_VERSIONED_VR(BSTEventSource<PositionPlayerEvent>, AsPositionPlayerEventSource, SKSE::RUNTIME_SSE_1_6_629, 0x380, 0x398, 0x388)
+#undef PLAYER_CAST_ACCESSOR
 
 		RUNTIME_CAST_ACCESSOR_VERSIONED(BSTEventSink<MenuOpenCloseEvent>, AsMenuOpenCloseEventSink, SKSE::RUNTIME_SSE_1_6_629, 0x2B0, 0x2B8)
 
@@ -985,7 +995,8 @@ namespace RE
 		// Read off the 1.7.99 executable: the destructor tears down the quest-targets map at 0x5A8, the
 		// quest log at 0x580, the crime maps at 0x3F0/0x420, the perk arrays at 0x4C0/0x4D8/0x4F0 and the
 		// tint arrays at 0xB20/0xB38, and the deleting destructor frees 0xBF0 bytes. PlayerRuntimeOffset
-		// applies that shift on top of the SE / VR / AE-629 anchors every accessor below declares.
+		// applies that shift on top of the SE / VR / AE-629 anchors used by the event-source and
+		// runtime-data accessors.
 		[[nodiscard]] static std::ptrdiff_t PlayerRuntimeOffset(std::ptrdiff_t a_se, std::ptrdiff_t a_vr, std::ptrdiff_t a_ae) noexcept
 		{
 			if SKYRIM_REL_VR_CONSTEXPR (REL::Module::IsVR()) {
