@@ -3,6 +3,7 @@
 #include "RE/B/BSTSingleton.h"
 #include "RE/F/FormTypes.h"
 #include "RE/T/TESForm.h"
+#include "SKSE/Version.h"
 
 namespace RE
 {
@@ -1040,7 +1041,7 @@ namespace RE
 
 		[[nodiscard]] TESForm* GetObject(std::size_t a_idx) const noexcept
 		{
-			assert(a_idx < std::to_underlying(DefaultObject::kTotal));
+			assert(a_idx < ObjectCount());
 			return IsObjectInitialized(a_idx) ? objects[a_idx] : nullptr;
 		}
 
@@ -1067,9 +1068,39 @@ namespace RE
 
 		[[nodiscard]] bool IsObjectInitialized(DefaultObjectID a_object) const noexcept;
 
+		[[nodiscard]] static std::ptrdiff_t ObjectInitOffset() noexcept
+		{
+			if SKYRIM_REL_CONSTEXPR (REL::Module::IsVR()) {
+				return 0xBA8;
+			}
+			const auto ver = REL::Module::get().version();
+			if (ver >= SKSE::RUNTIME_SSE_1_7_99) {
+				return 0xBC0;
+			}
+			if (ver >= SKSE::RUNTIME_SSE_1_6_629) {
+				return 0xB90;
+			}
+			return 0xB80;
+		}
+
+		[[nodiscard]] static std::size_t ObjectCount() noexcept
+		{
+			if SKYRIM_REL_CONSTEXPR (REL::Module::IsVR()) {
+				return 369;
+			}
+			const auto ver = REL::Module::get().version();
+			if (ver >= SKSE::RUNTIME_SSE_1_7_99) {
+				return 372;
+			}
+			if (ver >= SKSE::RUNTIME_SSE_1_6_629) {
+				return 366;
+			}
+			return 364;
+		}
+
 		[[nodiscard]] bool IsObjectInitialized(std::size_t a_idx) const noexcept
 		{
-			return (&REL::RelocateMember<bool>(this, 0xB80, 0xBA8))[a_idx];
+			return (&REL::RelocateMember<bool>(this, ObjectInitOffset()))[a_idx];
 		}
 
 		[[nodiscard]] static bool SupportsVR(DefaultObjectID a_object) noexcept;
