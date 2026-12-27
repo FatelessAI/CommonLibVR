@@ -11,7 +11,7 @@ namespace RE
 		TESObjectREFR* ref = nullptr;
 		const auto     owner = owningQuest;
 		if (owner) {
-			auto       handle = owner->GetAliasedRef(aliasID);
+			const auto handle = owner->GetAliasedRef(aliasID);
 			const auto refPtr = handle.get();
 			ref = refPtr.get();
 		}
